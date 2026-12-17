@@ -1,0 +1,12 @@
+.venv/
+work/
+__pycache__/
+*.py[cod]
+.streamlit/*
+!.streamlit/config.toml
+data/PlantVillage/*
+!data/PlantVillage/.gitkeep
+models/*
+!models/.gitkeep
+!models/pretrained_class_names.json
+!models/class_names.json

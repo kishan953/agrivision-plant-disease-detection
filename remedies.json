@@ -1,0 +1,686 @@
+{
+  "Tomato___Early_blight": {
+    "title": "Possible early blight",
+    "steps": [
+      "Remove badly affected lower leaves when the plant is dry; discard them away from the garden.",
+      "Water at soil level and keep foliage as dry as practical.",
+      "Use mulch and improve airflow by spacing or staking plants.",
+      "Rotate tomatoes and related crops away from this bed in future seasons."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato",
+    "pathogen": "Alternaria solani (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "PPQS Captan 75% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf"
+      },
+      {
+        "title": "PPQS Copper oxychloride 50% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Captan 75% WP",
+        "target": "Tomato — early blight and late blight",
+        "rate": "1,667 g formulation per hectare (1,250 g active ingredient/ha).",
+        "water_volume": "1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "6 days (2025 Government of Himachal Pradesh registered-use list; current product label governs).",
+        "source_title": "PPQS/CIBRC primary package label — Captan 75% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf",
+        "additional_sources": [
+          {
+            "title": "Himachal Pradesh Government registered-use table (through 31 March 2025)",
+            "url": "https://eudyan.hp.gov.in/cms/media/gbzlmgt0/fungicides-registered-under-insecticide-registration-act-1968-upto-31-03-2025.pdf#page=4"
+          }
+        ],
+        "note": "The 2025 government registered-use table reports a 6-day pre-harvest interval for tomato; follow the current container label if it differs."
+      },
+      {
+        "product": "Copper oxychloride 50% WP",
+        "target": "Tomato — early blight, late blight, and leaf spot",
+        "rate": "2.5 kg formulation per hectare.",
+        "water_volume": "750–1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "Not specified in the cited label (shown as “—”).",
+        "source_title": "PPQS/CIBRC primary package label — Copper oxychloride 50% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ]
+  },
+  "Tomato___Late_blight": {
+    "title": "Possible late blight — act promptly to contain spread",
+    "steps": [
+      "Avoid handling plants while wet and avoid moving potentially infected plant material between gardens.",
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "Follow local plant-health guidance for disposal; do not compost suspect material."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight",
+    "pathogen": "Phytophthora infestans (an oomycete, often called a water mould; it is not a true fungus).",
+    "treatment_sources": [
+      {
+        "title": "PPQS Captan 75% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf"
+      },
+      {
+        "title": "PPQS Copper oxychloride 50% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Captan 75% WP",
+        "target": "Tomato — early blight and late blight",
+        "rate": "1,667 g formulation per hectare (1,250 g active ingredient/ha).",
+        "water_volume": "1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "6 days (2025 Government of Himachal Pradesh registered-use list; current product label governs).",
+        "source_title": "PPQS/CIBRC primary package label — Captan 75% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf",
+        "additional_sources": [
+          {
+            "title": "Himachal Pradesh Government registered-use table (through 31 March 2025)",
+            "url": "https://eudyan.hp.gov.in/cms/media/gbzlmgt0/fungicides-registered-under-insecticide-registration-act-1968-upto-31-03-2025.pdf#page=4"
+          }
+        ],
+        "note": "The 2025 government registered-use table reports a 6-day pre-harvest interval for tomato; follow the current container label if it differs."
+      },
+      {
+        "product": "Copper oxychloride 50% WP",
+        "target": "Tomato — early blight, late blight, and leaf spot",
+        "rate": "2.5 kg formulation per hectare.",
+        "water_volume": "750–1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "Not specified in the cited label (shown as “—”).",
+        "source_title": "PPQS/CIBRC primary package label — Copper oxychloride 50% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ]
+  },
+  "Tomato___Bacterial_spot": {
+    "title": "Possible bacterial spot",
+    "steps": [
+      "Avoid overhead watering and working among plants while leaves are wet.",
+      "Clean tools after use and remove severely affected plant material carefully.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases",
+    "pathogen": "Xanthomonas species (a bacterial spot complex; the exact species cannot be identified from a leaf photo).",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension bacterial spot guidance",
+        "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/bacterial-spot-of-tomato-and-pepper"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Potato___Early_blight": {
+    "title": "Possible early blight",
+    "steps": [
+      "Keep foliage dry where possible and avoid splashing soil onto leaves.",
+      "Remove badly affected plant material and discard it away from the garden.",
+      "Rotate potatoes and related crops away from this bed in future seasons."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato",
+    "pathogen": "Alternaria solani (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "PPQS Captan 75% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf"
+      },
+      {
+        "title": "PPQS Copper oxychloride 50% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Captan 75% WP",
+        "target": "Potato — early blight and late blight",
+        "rate": "1,667 g formulation per hectare (1,250 g active ingredient/ha).",
+        "water_volume": "1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "8 days.",
+        "source_title": "PPQS/CIBRC primary package label — Captan 75% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf",
+        "additional_sources": [
+          {
+            "title": "Himachal Pradesh Government registered-use table (through 31 March 2025)",
+            "url": "https://eudyan.hp.gov.in/cms/media/gbzlmgt0/fungicides-registered-under-insecticide-registration-act-1968-upto-31-03-2025.pdf#page=4"
+          }
+        ]
+      },
+      {
+        "product": "Copper oxychloride 50% WP",
+        "target": "Potato — early blight and late blight",
+        "rate": "2.5 kg formulation per hectare.",
+        "water_volume": "750–1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "Not specified in the cited label (shown as “—”).",
+        "source_title": "PPQS/CIBRC primary package label — Copper oxychloride 50% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ]
+  },
+  "Potato___Late_blight": {
+    "title": "Possible late blight — act promptly to contain spread",
+    "steps": [
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "Avoid moving suspect plant material between gardens and follow local disposal guidance.",
+      "Check local plant-health alerts because late blight can spread quickly in favorable conditions."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight",
+    "pathogen": "Phytophthora infestans (an oomycete, often called a water mould; it is not a true fungus).",
+    "treatment_sources": [
+      {
+        "title": "PPQS Captan 75% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf"
+      },
+      {
+        "title": "PPQS Copper oxychloride 50% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Captan 75% WP",
+        "target": "Potato — early blight and late blight",
+        "rate": "1,667 g formulation per hectare (1,250 g active ingredient/ha).",
+        "water_volume": "1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "8 days.",
+        "source_title": "PPQS/CIBRC primary package label — Captan 75% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf",
+        "additional_sources": [
+          {
+            "title": "Himachal Pradesh Government registered-use table (through 31 March 2025)",
+            "url": "https://eudyan.hp.gov.in/cms/media/gbzlmgt0/fungicides-registered-under-insecticide-registration-act-1968-upto-31-03-2025.pdf#page=4"
+          }
+        ]
+      },
+      {
+        "product": "Copper oxychloride 50% WP",
+        "target": "Potato — early blight and late blight",
+        "rate": "2.5 kg formulation per hectare.",
+        "water_volume": "750–1,000 L/ha.",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "Not specified in the cited label (shown as “—”).",
+        "source_title": "PPQS/CIBRC primary package label — Copper oxychloride 50% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      }
+    ]
+  },
+  "Apple___Cedar_apple_rust": {
+    "title": "Possible cedar-apple rust",
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/cedar-apple-rust",
+    "steps": [
+      "This rust is often a minor problem, and many trees tolerate it; confirm the symptoms before taking action.",
+      "Look for orange or yellow spots on apple leaves and, after wet spring weather, orange jelly-like growths on nearby juniper or red cedar.",
+      "For future plantings, choose an apple variety with rust resistance suited to your local area.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "pathogen": "Gymnosporangium rust fungi (the species depends on region; leaf photos cannot resolve it).",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension cedar-apple rust guidance",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/cedar-apple-rust"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Apple___Apple_scab": {
+    "title": "Possible apple scab",
+    "steps": [
+      "Pick up and remove fallen infected leaves to reduce spores that can carry over to next season.",
+      "Prune crowded branches during the appropriate dormant season to improve airflow and help leaves dry faster.",
+      "For future plantings, consider an apple variety with resistance suited to your area.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/apple-scab",
+    "pathogen": "Venturia inaequalis (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "PPQS Captan 75% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf"
+      },
+      {
+        "title": "UMN Extension apple scab guidance",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/apple-scab"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Captan 75% WP",
+        "target": "Apple — scab",
+        "rate": "0.12% spray solution (1.2 g formulation per litre of water).",
+        "water_volume": "15–20 L of spray solution per tree (fruit-tree volume in the cited label).",
+        "timing": "Vegetative to reproductive stage.",
+        "frequency": "1–2 foliar sprays depending on disease pressure; the label does not state an interval.",
+        "reentry": "24 hours after spraying.",
+        "pre_harvest": "8 days.",
+        "source_title": "PPQS/CIBRC primary package label — Captan 75% WP",
+        "source_url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf",
+        "note": "The exact product label gives the 0.12% apple-scab concentration; follow the purchased product label if it differs.",
+        "additional_sources": [
+          {
+            "title": "Himachal Pradesh Government registered-use table (through 31 March 2025)",
+            "url": "https://eudyan.hp.gov.in/cms/media/gbzlmgt0/fungicides-registered-under-insecticide-registration-act-1968-upto-31-03-2025.pdf#page=4"
+          }
+        ]
+      }
+    ]
+  },
+  "Apple___Black_rot": {
+    "title": "Possible apple black rot",
+    "steps": [
+      "Remove mummified fruit and fallen plant debris from around the tree.",
+      "During dry weather in the dormant season, prune out dead or cankered wood and sanitize tools between cuts.",
+      "Keep the tree healthy and avoid injuring branches or trunk.",
+      "No exact India dose for an apple-black-rot product is verified in this app; use sanitation and pruning rather than borrowing a rate for apple scab."
+    ],
+    "source": "https://extension.unh.edu/resource/frogeye-leaf-spot-black-rot-apple-0",
+    "pathogen": "Botryosphaeria obtusa (a fungus; also called the black-rot fungus).",
+    "treatment_sources": [
+      {
+        "title": "WVU Extension apple black-rot management",
+        "url": "https://extension.wvu.edu/lawn-gardening-pests/plant-disease/tree-fruit-disease/black-rot-disease-in-apples"
+      },
+      {
+        "title": "PPQS Captan 75% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+    "title": "Possible corn gray leaf spot",
+    "steps": [
+      "For future planting, choose a hybrid with resistance appropriate for your region.",
+      "Rotate corn with non-corn crops and manage infected residue according to local soil-conservation guidance.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/agriculture/crop-production/corn/gray-leaf-spot-on-corn",
+    "pathogen": "Cercospora zeae-maydis (a fungus; other Cercospora species may occur in some regions).",
+    "treatment_sources": [
+      {
+        "title": "ICAR Kharif Agro-Advisories 2025 (maize disease management)",
+        "url": "https://icar.gov.in/sites/default/files/Circulars/ICAR%20En-Kharif%20Agro-Advisories%20for%20Farmers%202025.pdf"
+      },
+      {
+        "title": "Crop Protection Network corn fungicide efficacy guide",
+        "url": "https://cropprotectionnetwork.org/publications/fungicide-efficacy-for-control-of-corn-diseases"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Corn_(maize)___Common_rust_": {
+    "title": "Possible common rust of corn",
+    "steps": [
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "For future plantings, choose a locally adapted resistant hybrid.",
+      "Do not apply a fungicide based only on this photo prediction."
+    ],
+    "source": "https://extension.umn.edu/agriculture/crop-production/corn/common-rust-on-corn",
+    "pathogen": "Puccinia sorghi (a rust fungus).",
+    "treatment_sources": [
+      {
+        "title": "ICAR Kharif Agro-Advisories 2025 (maize disease management)",
+        "url": "https://icar.gov.in/sites/default/files/Circulars/ICAR%20En-Kharif%20Agro-Advisories%20for%20Farmers%202025.pdf"
+      },
+      {
+        "title": "UMN Extension common rust guidance",
+        "url": "https://extension.umn.edu/agriculture/crop-production/corn/common-rust-on-corn"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "title": "Possible northern corn leaf blight",
+    "steps": [
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "For future seasons, use a locally adapted resistant hybrid and rotate crops where practical.",
+      "Manage corn residue using local agronomy and soil-conservation recommendations."
+    ],
+    "source": "https://extension.umn.edu/agriculture/crop-production/corn/northern-corn-leaf-blight",
+    "pathogen": "Exserohilum turcicum (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "ICAR Kharif Agro-Advisories 2025 (maize disease management)",
+        "url": "https://icar.gov.in/sites/default/files/Circulars/ICAR%20En-Kharif%20Agro-Advisories%20for%20Farmers%202025.pdf"
+      },
+      {
+        "title": "UMN Extension northern leaf blight guidance",
+        "url": "https://extension.umn.edu/agriculture/crop-production/corn/northern-corn-leaf-blight"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Grape___Black_rot": {
+    "title": "Possible grape black rot",
+    "steps": [
+      "Before spring growth, remove dried, mummified berries and infected prunings from vines and the vineyard floor.",
+      "Keep vines open enough for airflow and faster drying after rain.",
+      "For future plantings, consider locally suitable resistant varieties.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.psu.edu/grape-disease-black-rot",
+    "pathogen": "Phyllosticta ampelicida (a fungus; formerly called Guignardia bidwellii).",
+    "treatment_sources": [
+      {
+        "title": "Penn State Extension grape black-rot efficacy table",
+        "url": "https://extension.psu.edu/home-fruit-gardens-table-6-5-efficacy-of-pesticides-for-grape-disease-control"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "title": "Possible Esca (black measles) in grape",
+    "steps": [
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "There is no fungicide cure for established infection in vine wood.",
+      "Prune affected wood during dry conditions when appropriate, and sanitize tools between plants."
+    ],
+    "source": "https://ipm.ucanr.edu/agriculture/grape/esca-black-measles/",
+    "pathogen": "A complex of wood-infecting fungi, including Phaeomoniella chlamydospora and Phaeoacremonium species; a leaf photo cannot identify the organisms.",
+    "treatment_sources": [
+      {
+        "title": "UC IPM Esca guidance",
+        "url": "https://ipm.ucanr.edu/agriculture/grape/esca-black-measles/"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "title": "Possible grape leaf blight (Isariopsis leaf spot)",
+    "steps": [
+      "Improve airflow by positioning shoots, thinning crowded growth, and managing weeds around the canopy.",
+      "Remove fallen infected leaves at the end of the season where practical.",
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray."
+    ],
+    "source": "https://content.ces.ncsu.edu/north-carolina-winegrape-growers-guide/chapter-8-pest-management",
+    "pathogen": "Pseudocercospora vitis (a fungus; historically called Isariopsis clavispora).",
+    "treatment_sources": [
+      {
+        "title": "NC State grape disease management guide",
+        "url": "https://content.ces.ncsu.edu/north-carolina-winegrape-growers-guide/chapter-8-pest-management"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "title": "Possible citrus greening (huanglongbing)",
+    "steps": [
+      "A photo cannot confirm citrus greening, and the model may confuse nutrient or other problems with it.",
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "Do not move citrus plants, budwood, or cuttings from the site while the issue is being checked.",
+      "There is no cure; let local plant-health experts advise on tree and psyllid management."
+    ],
+    "source": "https://www.aphis.usda.gov/plant-pests-diseases/citrus-diseases/citrus-greening-and-asian-citrus-psyllid",
+    "pathogen": "Candidatus Liberibacter bacteria (CLas is common in Asia); a photo cannot confirm the disease or identify the bacterial species. It is spread by citrus psyllids.",
+    "treatment_sources": [
+      {
+        "title": "USDA APHIS citrus greening guidance",
+        "url": "https://www.aphis.usda.gov/plant-pests-diseases/citrus-diseases/citrus-greening-and-asian-citrus-psyllid"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Peach___Bacterial_spot": {
+    "title": "Possible bacterial spot of peach",
+    "steps": [
+      "Bacterial spot often causes small, dark, angular leaf spots and shot-hole damage; compare these signs before treating because wind and insect injury can look similar.",
+      "Choose peach varieties with better bacterial-spot resistance for the local climate and site.",
+      "Reduce wind injury where practical; prune visibly affected branch tips during dry weather and sanitize tools between cuts.",
+      "Keep foliage dry where practical and remove badly affected plant debris from the orchard."
+    ],
+    "source": "https://www.canr.msu.edu/ipm/agriculture/fruit/bacterial_spot_of_peach_and_plum",
+    "pathogen": "Xanthomonas arboricola pv. pruni (a bacterium).",
+    "treatment_sources": [
+      {
+        "title": "Michigan State Extension peach bacterial spot",
+        "url": "https://www.canr.msu.edu/ipm/agriculture/fruit/bacterial_spot_of_peach_and_plum"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "title": "Possible bacterial spot of pepper",
+    "steps": [
+      "Keep leaves dry: water near the soil, not over the foliage, and avoid handling plants while wet.",
+      "Use clean seed and healthy transplants; remove badly affected leaves when the plant is dry.",
+      "Rotate peppers and related crops away from the same bed for several seasons.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/bacterial-spot-of-tomato-and-pepper",
+    "pathogen": "Xanthomonas species (a bacterial spot complex; the exact species cannot be identified from a leaf photo).",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension bacterial spot guidance",
+        "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/bacterial-spot-of-tomato-and-pepper"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Squash___Powdery_mildew": {
+    "title": "Possible powdery mildew of squash",
+    "steps": [
+      "Improve air movement with proper spacing, trellising where suitable, and weed control.",
+      "Remove severely affected leaves when plants are dry; do not remove so many that fruit is exposed to sun damage.",
+      "For future planting, consider a locally adapted resistant variety.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/powdery-mildew-of-cucurbits",
+    "pathogen": "Podosphaera xanthii is a common cause of cucurbit powdery mildew; other powdery mildew fungi can occur.",
+    "treatment_sources": [
+      {
+        "title": "UF/IFAS summer squash powdery-mildew guidance",
+        "url": "https://ask.ifas.ufl.edu/publication/TR012"
+      },
+      {
+        "title": "UMN Extension cucurbit powdery-mildew guidance",
+        "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/powdery-mildew-of-cucurbits"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Strawberry___Leaf_scorch": {
+    "title": "Possible strawberry leaf scorch",
+    "steps": [
+      "Remove old infected leaves and plant debris after harvest or at season cleanup; dispose of debris away from future strawberry beds.",
+      "Keep beds from becoming overcrowded so foliage dries and air moves through plants.",
+      "For new beds, consider varieties with resistance suited to your region.",
+      "Confirm the disease locally if symptoms continue or fruiting is affected."
+    ],
+    "source": "https://ipm.ucanr.edu/home-and-landscape/leaf-scorch-of-strawberries/",
+    "pathogen": "Diplocarpon earlianum (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "UC IPM strawberry leaf-scorch guidance",
+        "url": "https://ipm.ucanr.edu/home-and-landscape/leaf-scorch-of-strawberries/"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Tomato___Leaf_Mold": {
+    "title": "Possible tomato leaf mold",
+    "steps": [
+      "Increase ventilation and reduce humidity, especially in a greenhouse or high tunnel.",
+      "Space or prune plants to improve airflow, and avoid overhead watering.",
+      "Remove badly affected leaves when dry and clean up plant debris after the season.",
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold",
+    "pathogen": "Passalora fulva (a fungus; formerly called Fulvia fulva).",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension tomato leaf-mold guidance",
+        "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "title": "Possible Septoria leaf spot",
+    "steps": [
+      "Remove spotted lower leaves when the plant is dry and discard them away from the garden.",
+      "Stake or mulch plants and water at soil level to reduce soil splash onto leaves.",
+      "Improve spacing and airflow; rotate tomatoes and related crops away from this bed in future seasons.",
+      "Confirm locally if symptoms spread despite these steps."
+    ],
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases",
+    "pathogen": "Septoria lycopersici (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "PPQS Copper oxychloride 50% WP label",
+        "url": "https://ppqs.gov.in/sites/default/files/copper_oxychloride_50_wp93frallis_india_limited_1.pdf"
+      },
+      {
+        "title": "UMN Extension tomato leaf-spot guidance",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Mancozeb 75% WP",
+        "target": "Tomato — Septoria leaf spot",
+        "rate": "600–800 g formulation per acre.",
+        "water_volume": "300 L/acre.",
+        "timing": "The cited package lists this for Septoria leaf spot; no crop-stage timing is stated.",
+        "frequency": "The cited Septoria line does not state repeat frequency or interval.",
+        "reentry": "Not stated in the cited package; follow the current product label.",
+        "pre_harvest": "Not stated in the cited package; follow the current product label.",
+        "source_title": "PPQS AESA-based IPM package — Tomato, Septoria leaf spot",
+        "source_url": "https://ppqs.gov.in/sites/default/files/tomato.pdf",
+        "note": "This is an IPM-package recommendation, not a substitute for the current product label. Use only if the purchased label explicitly lists tomato and Septoria leaf spot."
+      }
+    ]
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "title": "Possible two-spotted spider mites",
+    "steps": [
+      "Check leaf undersides for tiny mites, webbing, or stippling; several problems can look similar in a photo.",
+      "Keep plants from becoming drought-stressed and rinse leaf undersides with a firm stream of water.",
+      "Avoid broad-spectrum insecticides, which can harm mite predators and sometimes make outbreaks worse.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites",
+    "pathogen": "Tetranychus urticae (the two-spotted spider mite, a mite pest—not a pathogen).",
+    "treatment_sources": [
+      {
+        "title": "PPQS major-use insecticide list",
+        "url": "https://ppqs.gov.in/sites/default/files/mup_of_insecticides_up_to_01.02.2023.pdf"
+      },
+      {
+        "title": "UMN Extension spider-mite management",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites"
+      }
+    ],
+    "dose_guidance": [
+      {
+        "product": "Fenazaquin 10% EC",
+        "target": "Tomato — two-spotted spider mite",
+        "rate": "1,250 mL formulation per hectare (about 500 mL/acre).",
+        "water_volume": "500 L/ha (about 200 L/acre).",
+        "timing": "For two-spotted spider mite on tomato; the cited tables do not specify a crop-stage trigger.",
+        "frequency": "Repeat frequency is not stated; follow the current product label.",
+        "reentry": "Not stated in the cited use table; follow the current product label.",
+        "pre_harvest": "7 days.",
+        "source_title": "PPQS/CIBRC major-use list — Fenazaquin 10% EC",
+        "source_url": "https://ppqs.gov.in/sites/default/files/mup_of_insecticides_up_to_01.02.2023.pdf",
+        "note": "The dose is also listed in the PPQS tomato IPM package. Check the current container label before use."
+      }
+    ]
+  },
+  "Tomato___Target_Spot": {
+    "title": "Possible tomato target spot",
+    "steps": [
+      "Have the spot pattern confirmed; target spot can resemble other tomato leaf diseases.",
+      "Keep leaves as dry as practical, water at the soil, and improve airflow around plants.",
+      "Remove badly affected leaves when dry, clean tools, and clear plant debris after harvest.",
+      "Only use a current product label that names this crop and disease; follow its protective-equipment and harvest restrictions."
+    ],
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases",
+    "pathogen": "Corynespora cassiicola (a fungus).",
+    "treatment_sources": [
+      {
+        "title": "UF/IFAS 2026–2027 Vegetable Production Handbook",
+        "url": "https://ask.ifas.ufl.edu/publication/CV292/pdf#page=152"
+      },
+      {
+        "title": "UF/IFAS target-spot disease-management chapter",
+        "url": "https://ipm.ifas.ufl.edu/pdfs/Chapter5-Disease_Mgmt.pdf"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "title": "Possible tomato yellow leaf curl virus",
+    "steps": [
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray.",
+      "If confirmed, remove affected plants as advised locally and do not compost them.",
+      "Protect future young plants from whiteflies with locally suitable exclusion methods and choose resistant varieties when available.",
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray."
+    ],
+    "source": "https://ask.ifas.ufl.edu/publication/in1430/about",
+    "pathogen": "Tomato yellow leaf curl virus (a begomovirus), commonly spread by whiteflies. A photo cannot confirm infection.",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension tomato-virus guidance",
+        "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "title": "Possible tomato mosaic virus",
+    "steps": [
+      "A photo cannot confirm a virus; several disorders can cause mottled or curled leaves.",
+      "If confirmed, remove affected plants as advised locally and do not compost them.",
+      "Wash hands and disinfect tools before working with healthy plants; use clean seed and transplants.",
+      "There is no cure for an infected plant."
+    ],
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses",
+    "pathogen": "Tomato mosaic virus (ToMV; a virus). A photo cannot confirm infection.",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension tomato-virus guidance",
+        "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses"
+      }
+    ],
+    "dose_guidance": []
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+    "title": "Possible powdery mildew",
+    "steps": [
+      "Improve airflow by keeping the canopy from becoming crowded, and avoid excess nitrogen that drives soft growth.",
+      "Remove badly affected fallen leaves at the end of the season and clean pruning tools between plants.",
+      "Compare the leaf symptoms with the condition notes above; if they do not match, treat the model output as uncertain and do not spray."
+    ],
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/powdery-mildew-on-trees-and-shrubs",
+    "pathogen": "Podosphaera clandestina is a common powdery mildew fungus on cherry; similar symptoms may have other causes.",
+    "treatment_sources": [
+      {
+        "title": "UMN Extension powdery mildew management",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/powdery-mildew-on-trees-and-shrubs"
+      }
+    ],
+    "dose_guidance": []
+  }
+}
