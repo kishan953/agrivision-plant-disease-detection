@@ -1,0 +1,54 @@
+[theme]
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "14px"
+buttonRadius = "14px"
+font = "sans-serif"
+headingFont = "sans-serif"
+baseFontSize = 16
+baseFontWeight = 400
+headingFontSizes = ["32px", "26px", "21px", "18px", "16px", "14px"]
+headingFontWeights = [700, 700, 600, 600, 600, 500]
+linkUnderline = false
+paddingTop = "1.25rem"
+paddingBottom = "2rem"
+
+[theme.light]
+primaryColor = "#1F6B3A"
+backgroundColor = "#F2F7F1"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#18271C"
+linkColor = "#1F6B3A"
+borderColor = "#D8E4D6"
+greenColor = "#1F6B3A"
+greenBackgroundColor = "#E4F2E6"
+greenTextColor = "#185126"
+orangeColor = "#A65308"
+orangeBackgroundColor = "#FFF1D9"
+orangeTextColor = "#713A08"
+redColor = "#B42318"
+redBackgroundColor = "#FDE9E7"
+redTextColor = "#912018"
+blueColor = "#245D98"
+blueBackgroundColor = "#E8F1FB"
+blueTextColor = "#174577"
+
+[theme.dark]
+primaryColor = "#286B3D"
+backgroundColor = "#101812"
+secondaryBackgroundColor = "#19251C"
+textColor = "#E9F1E9"
+linkColor = "#A9D7B3"
+borderColor = "#344639"
+greenColor = "#82CE92"
+greenBackgroundColor = "#183A22"
+greenTextColor = "#BDE9C4"
+orangeColor = "#FFC477"
+orangeBackgroundColor = "#3D2C19"
+orangeTextColor = "#FFE0B1"
+redColor = "#FF9088"
+redBackgroundColor = "#421F1C"
+redTextColor = "#FFC0BB"
+blueColor = "#8CBDF1"
+blueBackgroundColor = "#1C3045"
+blueTextColor = "#C6E0FF"
