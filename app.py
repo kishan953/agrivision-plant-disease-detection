@@ -1,6 +1,9 @@
 """Streamlit app for pretrained plant leaf classification and safe next steps."""
+import base64
 import hashlib
+from io import BytesIO
 import json
+import os
 from pathlib import Path
 import re
 
@@ -18,6 +21,7 @@ REMEDIES_PATH = ROOT / "remedies.json"
 MODEL_CLASS_NAMES = (
     json.loads(LABELS_PATH.read_text(encoding="utf-8-sig")) if LABELS_PATH.exists() else []
 )
+PLANT_ID_API_URL = "https://plant.id/api/v3/identification"
 SIZE = 224
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(3, 1, 1)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
@@ -25,6 +29,16 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
 
 def pretty_crop(crop: str) -> str:
     return crop.replace("_", " ").replace(",", "").replace("(including sour)", "").strip()
+
+
+def get_plant_api_key() -> str:
+    """Read the optional provider key from server-side configuration only."""
+    try:
+        secret_value = st.secrets.get("PLANT_ID_API_KEY", "")
+    except Exception:
+        secret_value = ""
+    return str(secret_value or os.environ.get("PLANT_ID_API_KEY", "")).strip()
+
 
 st.set_page_config(page_title="AgriVision | Plant leaf guide", page_icon="🌿", layout="centered")
 
@@ -49,6 +63,25 @@ language_name = preference_cols[0].selectbox("Language / भाषा", list(LAN
 target_language = LANGUAGES[language_name]
 STATIC_COPY = (
     "Upload or take a leaf photo to see possible matches and general care guidance.",
+    "Upload a photo for broader plant identification and health-condition suggestions. Results are estimates, not confirmed diagnoses.",
+    "Analysis method", "Local demo (38 labels)", "Broader plant and health check (Plant.id)",
+    "The local demo covers only 38 labels across 14 crop types. The broader check can recognize more plants, but its results are still estimates.",
+    "This optional check sends this photo to Plant.id / Plant.health. The provider may store results for up to six months; AgriVision requests deletion after getting the result. Each request may consume API credits and could incur charges. Use the local demo if you do not want to share this photo.",
+    "I agree to send this photo to Plant.id / Plant.health for analysis.",
+    "Cloud analysis is not configured. The app owner must add PLANT_ID_API_KEY to Streamlit secrets. Choose the local demo or configure the key first.",
+    "The photo has not been sent. Agree above to use the cloud check.",
+    "Sending this photo to Plant.id / Plant.health for analysis...",
+    "Cloud analysis could not be completed. Check that the app owner configured a valid API key and that the provider account has available credits.",
+    "Plant identification", "Possible health conditions", "Provider-reported likely cause", "Description",
+    "Treatment guidance from Plant.id / Plant.health", "Biological treatment", "Chemical treatment",
+    "Prevention", "No health conditions were returned. This does not prove the plant is healthy.",
+    "The provider did not return a plant identification. Try a clearer photo showing the whole plant and a close view of the affected leaf.",
+    "The provider does not return a verified local pesticide product label or exact application dose here. Do not infer a dose from general chemical-treatment advice.",
+    "No detailed treatment guidance was returned for this condition.",
+    "Provider estimates can be wrong and do not confirm the exact pathogen. Compare the result with visible symptoms before acting.",
+    "The provider does not recognize this image as a plant. Try a clear photo of the plant or affected leaf.",
+    "Unknown plant", "Unknown condition", "The provider may retain this result according to its stated retention period.",
+    "The cloud provider receives this photo only after you agree below. Results are estimates; exact local pesticide labels and doses are not supplied by this check.",
     "Leaf photo", "AI estimate", "Care steps", "Add a leaf photo", "Possible matches",
     "Choose a photo or use your camera to take a clear, close picture of one leaf.",
     "Plant photos are uploaded to the app server for analysis; this demo does not save them to permanent storage.",
@@ -150,18 +183,37 @@ def tr(text: str) -> str:
     return translation_map.get(text, text)
 
 
+analysis_labels = {
+    "local": "Local demo (38 labels)",
+    "provider": "Broader plant and health check (Plant.id)",
+}
+analysis_mode = st.radio(
+    tr("Analysis method"),
+    options=list(analysis_labels),
+    format_func=lambda mode: tr(analysis_labels[mode]),
+    horizontal=True,
+    key="analysis_mode",
+)
+using_plant_api = analysis_mode == "provider"
+plant_api_key = get_plant_api_key()
+if using_plant_api and not plant_api_key:
+    st.warning(tr("Cloud analysis is not configured. The app owner must add PLANT_ID_API_KEY to Streamlit secrets. Choose the local demo or configure the key first."))
+
 dose_region_labels = {
     "choose": "Choose country/region",
     "india": "India (PPQS/CIBRC)",
     "other": "Other country/region",
 }
-dose_region = preference_cols[1].selectbox(
-    tr("Dose region / pesticide label country"),
-    options=list(dose_region_labels),
-    format_func=lambda code: tr(dose_region_labels[code]),
-    index=1,
-    key="dose_region",
-)
+if using_plant_api:
+    dose_region = "india"
+else:
+    dose_region = preference_cols[1].selectbox(
+        tr("Dose region / pesticide label country"),
+        options=list(dose_region_labels),
+        format_func=lambda code: tr(dose_region_labels[code]),
+        index=1,
+        key="dose_region",
+    )
 
 with st.container(border=True):
     with st.container(horizontal=True, gap="small"):
@@ -169,8 +221,15 @@ with st.container(border=True):
         st.badge(tr("AI estimate"), icon=":material/neurology:", color="blue")
         st.badge(tr("Care steps"), icon=":material/yard:", color="orange")
     st.title("AgriVision", icon=":material/eco:")
-    st.write(tr("Upload or take a leaf photo to see the closest matching crop and condition, its commonly associated cause, and prevention guidance."))
-    st.caption(tr("This demo recognizes only its 38 known PlantVillage labels. It estimates a label from appearance; it does not directly detect a pathogen or diagnose arbitrary plants. Use the treatment panel only when the plant and symptoms fit the predicted class."))
+    if using_plant_api:
+        st.write(tr("Upload a photo for broader plant identification and health-condition suggestions. Results are estimates, not confirmed diagnoses."))
+    else:
+        st.write(tr("Upload or take a leaf photo to see the closest matching crop and condition, its commonly associated cause, and prevention guidance."))
+    if using_plant_api:
+        st.caption(tr("The local demo covers only 38 labels across 14 crop types. The broader check can recognize more plants, but its results are still estimates."))
+        st.caption(tr("This optional check sends this photo to Plant.id / Plant.health. The provider may store results for up to six months; AgriVision requests deletion after getting the result. Each request may consume API credits and could incur charges. Use the local demo if you do not want to share this photo."))
+    else:
+        st.caption(tr("This demo recognizes only its 38 known PlantVillage labels. It estimates a label from appearance; it does not directly detect a pathogen or diagnose arbitrary plants. Select a match only if its crop and visible symptoms fit."))
     if target_language != "en":
         st.caption(tr("Translations use Google Translate for text only. Your uploaded photo is not sent to the translation service."))
 
@@ -233,6 +292,138 @@ def predict(session, image: Image.Image, labels: list[str]):
         probabilities.append(exp / exp.sum())
     scores = np.mean(probabilities, axis=0)
     return sorted(zip(labels, scores.tolist()), key=lambda item: item[1], reverse=True)
+
+
+def plant_id_assessment(image: Image.Image, api_key: str) -> dict:
+    """Request a plant identification and health assessment from Kindwise."""
+    prepared = ImageOps.exif_transpose(image).convert("RGB")
+    prepared.thumbnail((1500, 1500), Image.Resampling.LANCZOS)
+    image_buffer = BytesIO()
+    prepared.save(image_buffer, format="JPEG", quality=88, optimize=True)
+    encoded_image = base64.b64encode(image_buffer.getvalue()).decode("ascii")
+
+    response = requests.post(
+        PLANT_ID_API_URL,
+        params={
+            "details": "common_names,taxonomy,local_name,description,treatment,cause",
+            "full_disease_list": "true",
+        },
+        headers={"Api-Key": api_key, "Content-Type": "application/json"},
+        json={"images": [encoded_image], "health": "all", "similar_images": False},
+        timeout=(15, 90),
+    )
+    response.raise_for_status()
+    payload = response.json()
+    result = payload.get("result") or {}
+    identification = {
+        "plants": (result.get("classification") or {}).get("suggestions") or [],
+        "conditions": (result.get("disease") or {}).get("suggestions") or [],
+        "healthy": (result.get("is_healthy") or {}).get("binary"),
+        "is_plant": (result.get("is_plant") or {}).get("binary"),
+    }
+
+    # Keep the result only in this visitor's Streamlit session, then ask the provider
+    # to delete its stored identification. If deletion fails, the provider's retention
+    # policy described above may apply.
+    access_token = payload.get("access_token")
+    if access_token:
+        try:
+            requests.delete(
+                f"{PLANT_ID_API_URL}/{access_token}",
+                headers={"Api-Key": api_key},
+                timeout=(10, 20),
+            ).raise_for_status()
+            identification["provider_deleted"] = True
+        except requests.RequestException:
+            identification["provider_deleted"] = False
+    else:
+        identification["provider_deleted"] = False
+    return identification
+
+
+def _as_items(value):
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    if isinstance(value, (list, tuple)):
+        return [str(item) for item in value if item]
+    return []
+
+
+def render_plant_id_result(result: dict, target_language: str, translation_map: dict[str, str]) -> bool:
+    """Display the provider's candidates and returned guidance without inventing doses."""
+    plants = result.get("plants", [])[:3]
+    conditions = result.get("conditions", [])[:3]
+    if result.get("is_plant") is False:
+        st.warning(tr("The provider does not recognize this image as a plant. Try a clear photo of the plant or affected leaf."))
+        return False
+    text_to_translate = []
+    for suggestion in [*plants, *conditions]:
+        details = suggestion.get("details") or {}
+        text_to_translate.extend([suggestion.get("name", ""), details.get("local_name", "")])
+        text_to_translate.extend(_as_items(details.get("common_names")))
+        text_to_translate.extend(_as_items(details.get("cause")))
+        text_to_translate.extend(_as_items(details.get("description")))
+        treatment = details.get("treatment") or {}
+        if isinstance(treatment, dict):
+            for kind in ("biological", "chemical", "prevention"):
+                text_to_translate.extend(_as_items(treatment.get(kind)))
+    text_to_translate = list(dict.fromkeys(text for text in text_to_translate if text))
+    translation_failed_local = False
+    if target_language != "en" and text_to_translate:
+        try:
+            translation_map.update(translate_batch_cached(tuple(text_to_translate), target_language))
+        except Exception:
+            translation_failed_local = True
+
+    if not plants:
+        st.info(tr("The provider did not return a plant identification. Try a clearer photo showing the whole plant and a close view of the affected leaf."))
+    else:
+        with st.expander(tr("Plant identification"), expanded=True):
+            for suggestion in plants:
+                details = suggestion.get("details") or {}
+                name = details.get("local_name") or suggestion.get("name") or tr("Unknown plant")
+                common_names = _as_items(details.get("common_names"))
+                translated_names = ", ".join(tr(item) for item in common_names)
+                suffix = f" ({translated_names})" if translated_names else ""
+                probability = float(suggestion.get("probability") or 0)
+                st.write(f"**{tr(name)}{suffix}** — {probability:.1%}")
+
+    if not conditions:
+        st.info(tr("No health conditions were returned. This does not prove the plant is healthy."))
+    else:
+        with st.expander(tr("Possible health conditions"), expanded=True):
+            for suggestion in conditions:
+                details = suggestion.get("details") or {}
+                name = details.get("local_name") or suggestion.get("name") or tr("Unknown condition")
+                probability = float(suggestion.get("probability") or 0)
+                st.markdown(f"**{tr(name)}** — {probability:.1%}")
+                causes = _as_items(details.get("cause"))
+                if causes:
+                    st.markdown(f"**{tr('Provider-reported likely cause')}:** {'; '.join(tr(item) for item in causes)}")
+                descriptions = _as_items(details.get("description"))
+                if descriptions:
+                    st.markdown(f"**{tr('Description')}**")
+                    for description in descriptions:
+                        st.write(tr(description))
+                st.markdown(f"**{tr('Treatment guidance from Plant.id / Plant.health')}**")
+                treatment = details.get("treatment") or {}
+                treatment_found = False
+                if isinstance(treatment, dict):
+                    for key, label in (("biological", "Biological treatment"), ("chemical", "Chemical treatment"), ("prevention", "Prevention")):
+                        items = _as_items(treatment.get(key))
+                        if items:
+                            treatment_found = True
+                            st.markdown(f"**{tr(label)}**")
+                            for item in items:
+                                st.markdown(f"- {tr(item)}")
+                if not treatment_found:
+                    st.info(tr("No detailed treatment guidance was returned for this condition."))
+                st.caption(tr("The provider does not return a verified local pesticide product label or exact application dose here. Do not infer a dose from general chemical-treatment advice."))
+    st.caption(tr("Provider estimates can be wrong and do not confirm the exact pathogen. Compare the result with visible symptoms before acting."))
+    st.markdown("Source: [Plant.id / Plant.health](https://www.kindwise.com/plant-health)")
+    if not result.get("provider_deleted", False):
+        st.caption(tr("The provider may retain this result according to its stated retention period."))
+    return translation_failed_local
 
 
 def pretty_label(label: str) -> str:
@@ -354,15 +545,18 @@ camera_option = tr("Take a photo")
 with st.container(border=True):
     st.subheader(tr("Add a leaf photo"), icon=":material/add_a_photo:")
     st.caption(tr("Choose a photo or use your camera to take a clear, close picture of one leaf."))
-    st.caption(tr("Plant photos are uploaded to the app server for analysis; this demo does not save them to permanent storage."))
-    crop_codes = sorted({name.split("___", maxsplit=1)[0] for name in MODEL_CLASS_NAMES})
-    crop_filter = st.selectbox(
-        tr("Crop in photo (optional)"),
-        options=["__not_sure__", *crop_codes],
-        format_func=lambda crop: tr("Not sure") if crop == "__not_sure__" else tr(pretty_crop(crop)),
-        key="crop_filter",
-    )
-    st.caption(tr("Select a crop to narrow the candidate list. This does not confirm a disease."))
+    if using_plant_api:
+        st.caption(tr("The cloud provider receives this photo only after you agree below. Results are estimates; exact local pesticide labels and doses are not supplied by this check."))
+    else:
+        st.caption(tr("Plant photos are uploaded to the app server for analysis; this demo does not save them to permanent storage."))
+        crop_codes = sorted({name.split("___", maxsplit=1)[0] for name in MODEL_CLASS_NAMES})
+        crop_filter = st.selectbox(
+            tr("Crop in photo (optional)"),
+            options=["__not_sure__", *crop_codes],
+            format_func=lambda crop: tr("Not sure") if crop == "__not_sure__" else tr(pretty_crop(crop)),
+            key="crop_filter",
+        )
+        st.caption(tr("Select a crop to narrow the candidate list. This does not confirm a disease."))
     photo_source = st.segmented_control(
         tr("Photo source"),
         options=[upload_option, camera_option],
@@ -381,66 +575,95 @@ with st.container(border=True):
             type=["jpg", "jpeg", "png"],
         )
 
-model_download_failed = False
 if uploaded is not None:
     image = Image.open(uploaded).convert("RGB")
     with st.container(border=True):
         st.image(image, caption=tr("Uploaded leaf photo"), alt=tr("Leaf photo submitted for classification"), width="stretch")
-    try:
-        with st.spinner(tr("Preparing the AI model for the first prediction; this may take a minute...")):
-            model_path = ensure_pretrained_model(str(MODEL_PATH))
-    except Exception:
-        model_download_failed = True
 
-if not LABELS_PATH.exists():
-    st.error(tr("The model label file is missing from the deployment."))
-elif uploaded is not None and model_download_failed:
-    st.error(tr("The model could not be prepared. Refresh and try again. If it keeps failing, the app owner should check the deployment logs."))
-elif uploaded is not None:
-    with st.spinner(tr("Comparing the image with the model's 38 labels...")):
-        session = load_model(model_path)
-        all_predictions = predict(session, image, MODEL_CLASS_NAMES)
-    if crop_filter != "__not_sure__":
-        all_predictions = [
-            item for item in all_predictions if item[0].split("___", maxsplit=1)[0] == crop_filter
-        ]
-    predictions = all_predictions[:5]
-    if not predictions:
-        st.warning(tr("No matching labels for the selected crop. Try Not sure."))
+    if using_plant_api:
+        image_key = hashlib.sha256(uploaded.getvalue()).hexdigest()[:20]
+        st.info(tr("This optional check sends this photo to Plant.id / Plant.health. The provider may store results for up to six months; AgriVision requests deletion after getting the result. Each request may consume API credits and could incur charges. Use the local demo if you do not want to share this photo."))
+        if plant_api_key:
+            cloud_consent = st.checkbox(
+                tr("I agree to send this photo to Plant.id / Plant.health for analysis."),
+                key=f"plant_api_consent_{image_key}",
+            )
+            if not cloud_consent:
+                st.info(tr("The photo has not been sent. Agree above to use the cloud check."))
+            else:
+                key_fingerprint = hashlib.sha256(plant_api_key.encode("utf-8")).hexdigest()[:8]
+                result_key = f"plant_api_result_{image_key}_{key_fingerprint}"
+                if result_key not in st.session_state:
+                    try:
+                        with st.spinner(tr("Sending this photo to Plant.id / Plant.health for analysis...")):
+                            st.session_state[result_key] = plant_id_assessment(image, plant_api_key)
+                    except requests.RequestException:
+                        st.session_state[result_key] = {"error": True}
+                    except (ValueError, KeyError, TypeError):
+                        st.session_state[result_key] = {"error": True}
+                api_result = st.session_state[result_key]
+                if api_result.get("error"):
+                    st.error(tr("Cloud analysis could not be completed. Check that the app owner configured a valid API key and that the provider account has available credits."))
+                else:
+                    translation_failed = translation_failed or render_plant_id_result(
+                        api_result, target_language, translation_map
+                    )
+    elif not LABELS_PATH.exists():
+        st.error(tr("The model label file is missing from the deployment."))
     else:
-        candidate_copy = [pretty_label(item_label) for item_label, _ in predictions]
-        if target_language != "en":
-            try:
-                translation_map.update(translate_batch_cached(tuple(candidate_copy), target_language))
-            except Exception:
-                translation_failed = True
+        try:
+            with st.spinner(tr("Preparing the AI model for the first prediction; this may take a minute...")):
+                model_path = ensure_pretrained_model(str(MODEL_PATH))
+        except Exception:
+            model_path = None
 
-        image_key = hashlib.sha256(uploaded.getvalue()).hexdigest()[:12]
-        scores_by_label = dict(predictions)
-        with st.container(border=True):
-            st.subheader(tr("Possible matches"), icon=":material/search:")
-            for candidate, candidate_score in predictions:
-                st.write(f"{tr(pretty_label(candidate))} — {candidate_score:.1%}")
-            st.caption(tr("Scores are not calibrated probabilities. Use a clear, close photo of one leaf for better results."))
-            selected_label = st.selectbox(
-                tr("Choose a possible match to see care guidance"),
-                options=["__not_sure__", *[candidate for candidate, _ in predictions]],
-                format_func=lambda candidate: (
-                    tr("Not sure / none of these")
-                    if candidate == "__not_sure__"
-                    else tr(pretty_label(candidate))
-                ),
-                key=f"candidate_{image_key}_{crop_filter}",
-            )
-            st.caption(tr("These are model suggestions, not diagnoses. Choose a match only if its crop and visible symptoms fit. If none fit, leave Not sure and do not use a disease-specific treatment or dose."))
-
-        if selected_label == "__not_sure__":
-            st.info(tr("No disease-specific treatment or dose is shown until you select a candidate that fits. A leaf photo cannot confirm a pathogen."))
+        if model_path is None:
+            st.error(tr("The model could not be prepared. Refresh and try again. If it keeps failing, the app owner should check the deployment logs."))
         else:
-            failed = render_selected_condition(
-                selected_label, scores_by_label[selected_label], dose_region, target_language, translation_map
-            )
-            translation_failed = translation_failed or failed
+            with st.spinner(tr("Comparing the image with the model's 38 labels...")):
+                session = load_model(model_path)
+                all_predictions = predict(session, image, MODEL_CLASS_NAMES)
+            if crop_filter != "__not_sure__":
+                all_predictions = [
+                    item for item in all_predictions if item[0].split("___", maxsplit=1)[0] == crop_filter
+                ]
+            predictions = all_predictions[:5]
+            if not predictions:
+                st.warning(tr("No matching labels for the selected crop. Try Not sure."))
+            else:
+                candidate_copy = [pretty_label(item_label) for item_label, _ in predictions]
+                if target_language != "en":
+                    try:
+                        translation_map.update(translate_batch_cached(tuple(candidate_copy), target_language))
+                    except Exception:
+                        translation_failed = True
+
+                image_key = hashlib.sha256(uploaded.getvalue()).hexdigest()[:12]
+                scores_by_label = dict(predictions)
+                with st.container(border=True):
+                    st.subheader(tr("Possible matches"), icon=":material/search:")
+                    for candidate, candidate_score in predictions:
+                        st.write(f"{tr(pretty_label(candidate))} — {candidate_score:.1%}")
+                    st.caption(tr("Scores are not calibrated probabilities. Use a clear, close photo of one leaf for better results."))
+                    selected_label = st.selectbox(
+                        tr("Choose a possible match to see care guidance"),
+                        options=["__not_sure__", *[candidate for candidate, _ in predictions]],
+                        format_func=lambda candidate: (
+                            tr("Not sure / none of these")
+                            if candidate == "__not_sure__"
+                            else tr(pretty_label(candidate))
+                        ),
+                        key=f"candidate_{image_key}_{crop_filter}",
+                    )
+                    st.caption(tr("These are model suggestions, not diagnoses. Choose a match only if its crop and visible symptoms fit. If none fit, leave Not sure and do not use a disease-specific treatment or dose."))
+
+                if selected_label == "__not_sure__":
+                    st.info(tr("No disease-specific treatment or dose is shown until you select a candidate that fits. A leaf photo cannot confirm a pathogen."))
+                else:
+                    failed = render_selected_condition(
+                        selected_label, scores_by_label[selected_label], dose_region, target_language, translation_map
+                    )
+                    translation_failed = translation_failed or failed
 
 st.divider()
 st.caption(tr("The bundled pretrained classifier is a Vision Transformer model hosted by Hugging Face, used here for a fast demo. The separate TensorFlow CNN training script is still available in train.py."))

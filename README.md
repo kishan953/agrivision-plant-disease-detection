@@ -1,10 +1,24 @@
 # AgriVision
 
-AgriVision is a beginner-friendly plant leaf image classification demo with a probable-cause and treatment/prevention panel. The app uses a ready-made 38-class Vision Transformer model, downloaded automatically the first time a photo is submitted if it is not already present. `train.py` remains as a separate TensorFlow CNN learning exercise.
+AgriVision is a beginner-friendly plant image analysis demo with a probable-cause and treatment/prevention panel. It defaults to a ready-made 38-label Vision Transformer model, downloaded automatically the first time a photo is submitted. An optional Plant.id / Plant.health mode can identify a broader range of plants and possible health conditions when the app owner configures an API key and the client agrees to send the photo to that provider. `train.py` remains as a separate TensorFlow CNN learning exercise.
 
-Predictions are educational estimates. The model recognizes only 38 known labels; it cannot identify arbitrary plants or directly detect a pathogen from a photo. Choose the crop filter to narrow candidates, then select a possible match only if the visible symptoms fit. Until you select one, AgriVision does not show disease-specific treatment or dose details. A selected match is still not a confirmed diagnosis.
+Predictions are educational estimates. The local model recognizes only 38 known labels across 14 crop types; it cannot identify arbitrary plants or directly detect a pathogen from a photo. Choose the crop filter to narrow candidates, then select a possible match only if the visible symptoms fit. Until you select one, AgriVision does not show disease-specific treatment or dose details. A selected match is still not a confirmed diagnosis.
 
 The model author reports 69.1% top-1 accuracy on a 236-image PlantDoc field-photo test set (97% within the top five) and 99.1% on PlantVillage lab photos. Real field results can be wrong; see the [model card](https://huggingface.co/amritrajbhagat31/plant-disease-vit).
+
+## Optional broader plant check
+
+AgriVision can use Plant.id / Plant.health for broader plant identification and health-condition suggestions. The provider advertises more than 35,000 plant classes and 548 health-condition classes; those are provider-reported coverage claims, and results are still estimates. The provider's treatment text may include biological, chemical, and prevention guidance, but it does **not** provide AgriVision with a verified local pesticide product label or an exact application dose. AgriVision does not invent one.
+
+The app defaults to the local 38-label model. To enable the optional provider path, create a Plant.id API key, then add it in Streamlit Community Cloud under the app's **Settings → Secrets**:
+
+```toml
+PLANT_ID_API_KEY = "your-key"
+```
+
+Keep the key in Streamlit secrets; never put it in this public repository or share it in chat. Clients must explicitly agree before their photo is sent to Plant.id / Plant.health. AgriVision asks the provider to delete the identification after receiving the result; if deletion fails, the provider says results may be stored for up to six months. Combined plant identification and health assessment use API credits, and paid credits may be needed for public use. Review the provider's [credit and pricing FAQ](https://www.kindwise.com/faqs-admin-panel) and set limits in its account dashboard before enabling the key on a public app.
+
+Without `PLANT_ID_API_KEY`, select **Local demo (38 labels)**. The broad check stays unavailable until the app owner configures a key.
 
 Treatment information is general integrated pest-management guidance for the selected candidate. Product registrations, crop labels, resistance, harvest intervals, and safety requirements differ by country and region. Viral diseases and citrus greening have no pesticide cure; the app says so directly. Dose details appear only when a cited source provides an exact crop-and-disease recommendation.
 
@@ -12,7 +26,7 @@ For pesticide use rates, choose the label region in the app; India is selected b
 
 ## Language selector
 
-Use the **Language / भाषा** selector at the top to translate the interface and visible treatment guidance into Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, Spanish, French, or Arabic. Translation uses a batched Google Translate request at runtime, so internet access is required for non-English languages. Only app text is sent to the translation service. Translations are cached during the session, and if translation is unavailable the app keeps the original English text.
+Use the **Language / भाषा** selector at the top to translate the interface and visible treatment guidance into Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, Spanish, French, or Arabic. Translation uses a batched Google Translate request at runtime, so internet access is required for non-English languages. Interface and care-guidance text may be sent to Google Translate; uploaded photos are not sent there. When cloud analysis is selected and the client agrees, the photo is sent to Plant.id / Plant.health as described above. Translations are cached during the session, and if translation is unavailable the app keeps the original English text.
 
 ## Quick start
 
@@ -37,7 +51,7 @@ AgriVision can be hosted free on [Streamlit Community Cloud](https://share.strea
 
 See the official [Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) for the current setup flow.
 
-When deployed publicly, a submitted plant photo is uploaded to the app server for inference. This app code does not save photos to persistent storage. Avoid uploading photos that contain people or personal information.
+When deployed publicly, a submitted plant photo is uploaded to the app server for inference. This app code does not save photos to persistent storage. In the optional provider mode, a photo is also sent to Plant.id / Plant.health only after the client agrees. Avoid uploading photos that contain people or personal information.
 
 ## Optional: train the TensorFlow CNN
 
