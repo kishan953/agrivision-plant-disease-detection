@@ -40,6 +40,14 @@ def get_plant_api_key() -> str:
     return str(secret_value or os.environ.get("PLANT_ID_API_KEY", "")).strip()
 
 
+class PlantIdApiError(Exception):
+    """Safe, user-facing category for errors returned by the plant health API."""
+
+    def __init__(self, category: str):
+        super().__init__(category)
+        self.category = category
+
+
 st.set_page_config(page_title="AgriVision | Plant leaf guide", page_icon="🌿", layout="centered")
 
 LANGUAGES = {
@@ -71,7 +79,16 @@ STATIC_COPY = (
     "Cloud analysis is not configured. The app owner must add PLANT_ID_API_KEY to Streamlit secrets. Choose the local demo or configure the key first.",
     "The photo has not been sent. Agree above to use the cloud check.",
     "Sending this photo to Plant.id / Plant.health for analysis...",
-    "Cloud analysis could not be completed. Check that the app owner configured a valid API key and that the provider account has available credits.",
+    "Plant.id rejected the API key (HTTP 401). Check that the key in Streamlit secrets is active and copied correctly.",
+    "Plant.id denied access (HTTP 403). Check that the key and provider account are enabled for this API.",
+    "Plant.id reports a billing or credit problem (HTTP 402). Check the provider account's available credits and billing.",
+    "Plant.id rejected the request (HTTP 400/422). Check that the key supports API v3 and review the deployment logs.",
+    "Plant.id rate limit reached (HTTP 429). Wait a few minutes before trying again.",
+    "Plant.id is temporarily unavailable (HTTP 5xx). Try again later.",
+    "AgriVision could not reach Plant.id. Check the app's network connection and try again.",
+    "Plant.id returned an unexpected response. The app owner should check the deployment logs.",
+    "Plant.id returned an HTTP error. Check the API configuration and provider account.",
+    "Try again",
     "Plant identification", "Possible health conditions", "Provider-reported likely cause", "Description",
     "Treatment guidance from Plant.id / Plant.health", "Biological treatment", "Chemical treatment",
     "Prevention", "No health conditions were returned. This does not prove the plant is healthy.",
@@ -312,8 +329,25 @@ def plant_id_assessment(image: Image.Image, api_key: str) -> dict:
         json={"images": [encoded_image], "health": "all", "similar_images": False},
         timeout=(15, 90),
     )
+    if response.status_code == 401:
+        raise PlantIdApiError("invalid_key")
+    if response.status_code == 403:
+        raise PlantIdApiError("access_denied")
+    if response.status_code == 402:
+        raise PlantIdApiError("credits")
+    if response.status_code in (400, 422):
+        raise PlantIdApiError("bad_request")
+    if response.status_code == 429:
+        raise PlantIdApiError("rate_limit")
+    if response.status_code >= 500:
+        raise PlantIdApiError("provider_unavailable")
+    if response.status_code >= 400:
+        raise PlantIdApiError("http_error")
     response.raise_for_status()
-    payload = response.json()
+    try:
+        payload = response.json()
+    except (ValueError, TypeError) as error:
+        raise PlantIdApiError("invalid_response") from error
     result = payload.get("result") or {}
     identification = {
         "plants": (result.get("classification") or {}).get("suggestions") or [],
@@ -597,13 +631,28 @@ if uploaded is not None:
                     try:
                         with st.spinner(tr("Sending this photo to Plant.id / Plant.health for analysis...")):
                             st.session_state[result_key] = plant_id_assessment(image, plant_api_key)
+                    except PlantIdApiError as error:
+                        st.session_state[result_key] = {"error": error.category}
                     except requests.RequestException:
-                        st.session_state[result_key] = {"error": True}
+                        st.session_state[result_key] = {"error": "network"}
                     except (ValueError, KeyError, TypeError):
-                        st.session_state[result_key] = {"error": True}
+                        st.session_state[result_key] = {"error": "invalid_response"}
                 api_result = st.session_state[result_key]
                 if api_result.get("error"):
-                    st.error(tr("Cloud analysis could not be completed. Check that the app owner configured a valid API key and that the provider account has available credits."))
+                    error_copy = {
+                        "invalid_key": "Plant.id rejected the API key (HTTP 401). Check that the key in Streamlit secrets is active and copied correctly.",
+                        "access_denied": "Plant.id denied access (HTTP 403). Check that the key and provider account are enabled for this API.",
+                        "credits": "Plant.id reports a billing or credit problem (HTTP 402). Check the provider account's available credits and billing.",
+                        "bad_request": "Plant.id rejected the request (HTTP 400/422). Check that the key supports API v3 and review the deployment logs.",
+                        "rate_limit": "Plant.id rate limit reached (HTTP 429). Wait a few minutes before trying again.",
+                        "provider_unavailable": "Plant.id is temporarily unavailable (HTTP 5xx). Try again later.",
+                        "network": "AgriVision could not reach Plant.id. Check the app's network connection and try again.",
+                        "invalid_response": "Plant.id returned an unexpected response. The app owner should check the deployment logs.",
+                    }
+                    st.error(tr(error_copy.get(api_result["error"], "Plant.id returned an HTTP error. Check the API configuration and provider account.")))
+                    if st.button(tr("Try again"), key=f"plant_api_retry_{image_key}"):
+                        st.session_state.pop(result_key, None)
+                        st.rerun()
                 else:
                     translation_failed = translation_failed or render_plant_id_result(
                         api_result, target_language, translation_map
