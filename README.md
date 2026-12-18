@@ -8,14 +8,6 @@ Treatment information is general integrated pest-management guidance. The app li
 
 For pesticide use rates, choose the label region in the app; India is selected by default. India-specific dose records are shown only where an official source provides a crop-and-disease rate; other classes show that a dose is unavailable rather than guessing. Apply a rate only when the exact product's current Indian label lists that crop and disease. The current product label takes precedence, and these rates must not be used outside India.
 
-## Official research finder
-
-The **Official research finder** accepts a crop, Indian state/district, growth stage, symptoms, and an optional pesticide product/formulation. It creates Google searches restricted to IARI, ICAR, KAU, and PPQS official website domains, plus direct links to current IARI/KAU advisory pages. The photo classifier's top match is added to the search terms when a photo has been analyzed.
-
-The finder opens search results in the visitor's browser; it does not automatically interpret those pages. Search terms are sent to Google only when a source-search button is opened. The photo is not sent to Google. KAU advisories are region-specific to Kerala, and IARI's current agromet weather advisory is for Delhi/NCR.
-
-Pesticide dosage in the app is shown only when a cited official record matches the crop and disease. Research or weather advisories are not substitutes for a product label. Follow the current Indian product label and treat the image model's disease match as an estimate, not a confirmed pathogen diagnosis.
-
 ## Language selector
 
 Use the **Language / भाषा** selector at the top to translate the interface and visible treatment guidance into Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, Spanish, French, or Arabic. Translation uses a batched Google Translate request at runtime, so internet access is required for non-English languages. Only app text is sent to the translation service. Translations are cached during the session, and if translation is unavailable the app keeps the original English text.
