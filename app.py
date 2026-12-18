@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+from urllib.parse import quote_plus
 
 import numpy as np
 import onnxruntime as ort
@@ -76,6 +77,22 @@ STATIC_COPY = (
     "No verified product dosage is available for the selected country/region yet.",
     "The bundled pretrained classifier is a Vision Transformer model hosted by Hugging Face, used here for a fast demo. The separate TensorFlow CNN training script is still available in train.py.",
     "Some text could not be translated and is shown in English. Check your internet connection or choose English.",
+    "Official research finder", "Search official research and pesticide-label sources using your crop, location, and symptom details.", "Crop", "State / union territory",
+    "District", "Growth stage", "Observed symptoms and details",
+    "Pesticide product / formulation to check (optional)", "Find official sources",
+    "Describe the plant and its symptoms first. Add a crop and location for more relevant sources.",
+    "When you open a search, your crop, location, symptom, stage, product, and any model-label terms are sent to Google Search. The photo itself is not sent. Avoid personal information.",
+    "Official source searches", "IARI", "ICAR", "KAU", "PPQS / CIBRC pesticide labels",
+    "IARI (official site)", "ICAR (official site)", "KAU (official site)",
+    "PPQS / CIBRC (pesticide labels)", "IARI Agromet Advisory (Delhi / NCR)", "KAU Agromet Advisory (Kerala)",
+    "KAU Package of Practices", "Open source search", "ICAR official website",
+    "These buttons open Google results restricted to the institution's official website. Check the source date and confirm that its crop and location match your case.",
+    "For Kerala district advisories, KAU may be relevant. Its agricultural advisories are region-specific; compare recommendations with your own state and crop.",
+    "Dose details in the app are shown only when an official cited record matches the crop and disease. A research advisory is not a pesticide label; follow the current Indian product label.",
+    "Seedling / nursery", "Vegetative growth", "Flowering", "Fruit / grain development", "Mature / harvest", "Not sure",
+    "e.g., tomato", "e.g., Thrissur",
+    "Describe leaf spots, colour changes, affected plant parts, when it began, and recent weather.",
+    "Enter the product name and formulation from its label, if known.",
 )
 
 
@@ -230,6 +247,19 @@ def pretty_label(label: str) -> str:
     return f"{crop}: {condition}"
 
 
+OFFICIAL_RESEARCH_SOURCES = [
+    ("IARI", "iari.res.in"),
+    ("ICAR", "icar.gov.in"),
+    ("KAU", "kau.in"),
+    ("PPQS / CIBRC pesticide labels", "ppqs.gov.in"),
+]
+
+
+def official_search_url(domain: str, query: str) -> str:
+    """Create a query restricted to one official organization domain."""
+    return "https://www.google.com/search?q=" + quote_plus(f"site:{domain} {query}")
+
+
 upload_option = tr("Upload a photo")
 camera_option = tr("Take a photo")
 with st.container(border=True):
@@ -254,6 +284,51 @@ with st.container(border=True):
             type=["jpg", "jpeg", "png"],
         )
 
+INDIAN_STATES_AND_UTS = [
+    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa",
+    "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala",
+    "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland",
+    "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+    "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands",
+    "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi",
+    "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
+]
+GROWTH_STAGES = ["Seedling / nursery", "Vegetative growth", "Flowering", "Fruit / grain development", "Mature / harvest", "Not sure"]
+with st.container(border=True):
+    st.subheader(tr("Official research finder"), icon=":material/travel_explore:")
+    st.caption(tr("Search official research and pesticide-label sources using your crop, location, and symptom details."))
+    st.caption(tr("When you open a search, your crop, location, symptom, stage, product, and any model-label terms are sent to Google Search. The photo itself is not sent. Avoid personal information."))
+    with st.form("research_case_form", clear_on_submit=False):
+        case_row_one = st.columns(2)
+        with case_row_one[0]:
+            case_crop = st.text_input(tr("Crop"), placeholder=tr("e.g., tomato"))
+        with case_row_one[1]:
+            case_state = st.selectbox(tr("State / union territory"), INDIAN_STATES_AND_UTS, index=12)
+        case_row_two = st.columns(2)
+        with case_row_two[0]:
+            case_district = st.text_input(tr("District"), placeholder=tr("e.g., Thrissur"))
+        with case_row_two[1]:
+            case_stage = st.selectbox(tr("Growth stage"), GROWTH_STAGES, format_func=tr)
+        case_symptoms = st.text_area(
+            tr("Observed symptoms and details"),
+            placeholder=tr("Describe leaf spots, colour changes, affected plant parts, when it began, and recent weather."),
+            max_chars=700,
+            height=110,
+        )
+        case_product = st.text_input(
+            tr("Pesticide product / formulation to check (optional)"),
+            placeholder=tr("Enter the product name and formulation from its label, if known."),
+        )
+        research_submit = st.form_submit_button(tr("Find official sources"), type="primary", width="stretch")
+    research_case = {
+        "crop": case_crop.strip(),
+        "state": case_state,
+        "district": case_district.strip(),
+        "stage": case_stage,
+        "symptoms": case_symptoms.strip(),
+        "product": case_product.strip(),
+    }
+
 model_download_failed = False
 if uploaded is not None:
     image = Image.open(uploaded).convert("RGB")
@@ -265,6 +340,7 @@ if uploaded is not None:
     except Exception:
         model_download_failed = True
 
+predicted_label = None
 if not LABELS_PATH.exists():
     st.error(tr("The model label file is missing from the deployment."))
 elif uploaded is not None and model_download_failed:
@@ -275,6 +351,7 @@ elif uploaded is not None:
         class_names = json.loads(LABELS_PATH.read_text(encoding="utf-8-sig"))
         predictions = predict(session, image, class_names)
     label, score = predictions[0]
+    predicted_label = label
     advice = json.loads(REMEDIES_PATH.read_text(encoding="utf-8-sig"))
     recommendation = advice.get(label)
     detail_copy = [pretty_label(item_label) for item_label, _ in predictions]
@@ -378,6 +455,40 @@ elif uploaded is not None:
     with st.expander(tr("Other likely matches"), icon=":material/search:"):
         for other_label, other_score in predictions[1:]:
             st.write(f"{tr(pretty_label(other_label))} — {other_score:.1%}")
+
+if research_submit:
+    st.session_state.pop("official_research_query", None)
+    if not research_case["crop"] or not research_case["symptoms"]:
+        st.error(tr("Describe the plant and its symptoms first. Add a crop and location for more relevant sources."))
+    else:
+        query_terms = [
+            research_case["crop"], research_case["state"], research_case["district"],
+            research_case["stage"], research_case["symptoms"], research_case["product"],
+        ]
+        if predicted_label:
+            query_terms.append(pretty_label(predicted_label))
+        st.session_state["official_research_query"] = " ".join(term for term in query_terms if term).strip()
+
+research_query = st.session_state.get("official_research_query")
+if research_query:
+    with st.container(border=True):
+        st.markdown(f"**{tr('Official source searches')}**")
+        st.caption(tr("These buttons open Google results restricted to the institution's official website. Check the source date and confirm that its crop and location match your case."))
+        source_cols = st.columns(2, gap="small")
+        for index, (source_name, domain) in enumerate(OFFICIAL_RESEARCH_SOURCES):
+            with source_cols[index % 2]:
+                st.link_button(tr(source_name), official_search_url(domain, research_query), width="stretch")
+        st.caption(tr("For Kerala district advisories, KAU may be relevant. Its agricultural advisories are region-specific; compare recommendations with your own state and crop."))
+        direct_cols = st.columns(3, gap="small")
+        direct_links = [
+            ("IARI Agromet Advisory (Delhi / NCR)", "https://www.iari.res.in/bms/agromet/index.php"),
+            ("KAU Agromet Advisory (Kerala)", "https://www.kau.in/aas-bulletin"),
+            ("KAU Package of Practices", "https://pop.kau.in/"),
+        ]
+        for column, (title, url) in zip(direct_cols, direct_links):
+            with column:
+                st.link_button(tr(title), url, width="stretch")
+        st.caption(tr("Dose details in the app are shown only when an official cited record matches the crop and disease. A research advisory is not a pesticide label; follow the current Indian product label."))
 
 st.divider()
 st.caption(tr("The bundled pretrained classifier is a Vision Transformer model hosted by Hugging Face, used here for a fast demo. The separate TensorFlow CNN training script is still available in train.py."))
