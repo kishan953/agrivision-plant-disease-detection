@@ -1,4 +1,5 @@
 """Streamlit app for pretrained plant leaf classification and safe next steps."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -14,9 +15,16 @@ ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "plant_disease.onnx"
 LABELS_PATH = ROOT / "models" / "pretrained_class_names.json"
 REMEDIES_PATH = ROOT / "remedies.json"
+MODEL_CLASS_NAMES = (
+    json.loads(LABELS_PATH.read_text(encoding="utf-8-sig")) if LABELS_PATH.exists() else []
+)
 SIZE = 224
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(3, 1, 1)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
+
+
+def pretty_crop(crop: str) -> str:
+    return crop.replace("_", " ").replace(",", "").replace("(including sour)", "").strip()
 
 st.set_page_config(page_title="AgriVision | Plant leaf guide", page_icon="🌿", layout="centered")
 
@@ -40,15 +48,21 @@ preference_cols = st.columns(2, gap="medium")
 language_name = preference_cols[0].selectbox("Language / भाषा", list(LANGUAGES), key="language")
 target_language = LANGUAGES[language_name]
 STATIC_COPY = (
-    "Upload or take a leaf photo to see the closest matching crop and condition, its commonly associated cause, and prevention guidance.",
-    "Leaf photo", "AI estimate", "Care steps", "Add a leaf photo", "Closest match",
+    "Upload or take a leaf photo to see possible matches and general care guidance.",
+    "Leaf photo", "AI estimate", "Care steps", "Add a leaf photo", "Possible matches",
     "Choose a photo or use your camera to take a clear, close picture of one leaf.",
     "Plant photos are uploaded to the app server for analysis; this demo does not save them to permanent storage.",
-    "This demo recognizes only its 38 known PlantVillage labels. It estimates a label from appearance; it does not directly detect a pathogen or diagnose arbitrary plants. Use the treatment panel only when the plant and symptoms fit the predicted class.",
+    "This demo recognizes only its 38 known PlantVillage labels. It estimates a label from appearance; it does not directly detect a pathogen or diagnose arbitrary plants. Select a match only if its crop and visible symptoms fit.",
     "Translations use Google Translate for text only. Your uploaded photo is not sent to the translation service.",
     "Photo source", "Upload a photo", "Take a photo", "Take a leaf photo",
     "Allow camera access, frame one leaf clearly, then capture it.", "Choose a leaf photo",
     "Uploaded leaf photo", "Leaf photo submitted for classification",
+    "Crop in photo (optional)", "Not sure", "Choose a possible match to see care guidance",
+    "Not sure / none of these", "Select a crop to narrow the candidate list. This does not confirm a disease.",
+    "These are model suggestions, not diagnoses. Choose a match only if its crop and visible symptoms fit. If none fit, leave Not sure and do not use a disease-specific treatment or dose.",
+    "No disease-specific treatment or dose is shown until you select a candidate that fits. A leaf photo cannot confirm a pathogen.",
+    "Selected possible match", "Apple", "Blueberry", "Cherry", "Corn (maize)", "Grape", "Orange",
+    "Peach", "Pepper bell", "Potato", "Raspberry", "Soybean", "Squash", "Strawberry", "Tomato",
     "Preparing the AI model for the first prediction; this may take a minute...",
     "The model could not be prepared. Refresh and try again. If it keeps failing, the app owner should check the deployment logs.",
     "The model label file is missing from the deployment.",
@@ -65,7 +79,6 @@ STATIC_COPY = (
     "Clean tools after use and take a clear photo of the symptoms.",
     "Do not apply a pesticide unless its label lists this crop and the suspected disease or pest.",
     "This label has no reviewed treatment entry yet. Avoid pesticide use until the crop and visible symptoms match a product's registered label.",
-    "Other likely matches",
     "Dose region / pesticide label country", "Choose country/region", "India (PPQS/CIBRC)", "Other country/region",
     "Verified dose and usage", "Product/formulation", "Target crop and disease", "Dose", "Water volume",
     "Timing", "Frequency", "Re-entry period", "Pre-harvest interval", "Application note", "Source label", "Additional source",
@@ -219,65 +232,22 @@ def predict(session, image: Image.Image, labels: list[str]):
         exp = np.exp(row)
         probabilities.append(exp / exp.sum())
     scores = np.mean(probabilities, axis=0)
-    return sorted(zip(labels, scores.tolist()), key=lambda item: item[1], reverse=True)[:5]
+    return sorted(zip(labels, scores.tolist()), key=lambda item: item[1], reverse=True)
 
 
 def pretty_label(label: str) -> str:
     crop, condition = label.split("___", maxsplit=1)
-    crop = crop.replace("_", " ").replace(",", "").replace("(including sour)", "").strip()
+    crop = pretty_crop(crop)
     condition = condition.replace("_", " ").strip()
     condition = condition.replace("Haunglongbing", "Huanglongbing")
     return f"{crop}: {condition}"
 
 
-upload_option = tr("Upload a photo")
-camera_option = tr("Take a photo")
-with st.container(border=True):
-    st.subheader(tr("Add a leaf photo"), icon=":material/add_a_photo:")
-    st.caption(tr("Choose a photo or use your camera to take a clear, close picture of one leaf."))
-    st.caption(tr("Plant photos are uploaded to the app server for analysis; this demo does not save them to permanent storage."))
-    photo_source = st.segmented_control(
-        tr("Photo source"),
-        options=[upload_option, camera_option],
-        default=upload_option,
-        key=f"photo_source_{target_language}",
-    )
-    if photo_source == camera_option:
-        uploaded = st.camera_input(
-            tr("Take a leaf photo"),
-            help=tr("Allow camera access, frame one leaf clearly, then capture it."),
-            resolution="720p",
-        )
-    else:
-        uploaded = st.file_uploader(
-            tr("Choose a leaf photo"),
-            type=["jpg", "jpeg", "png"],
-        )
-
-model_download_failed = False
-if uploaded is not None:
-    image = Image.open(uploaded).convert("RGB")
-    with st.container(border=True):
-        st.image(image, caption=tr("Uploaded leaf photo"), alt=tr("Leaf photo submitted for classification"), width="stretch")
-    try:
-        with st.spinner(tr("Preparing the AI model for the first prediction; this may take a minute...")):
-            model_path = ensure_pretrained_model(str(MODEL_PATH))
-    except Exception:
-        model_download_failed = True
-
-if not LABELS_PATH.exists():
-    st.error(tr("The model label file is missing from the deployment."))
-elif uploaded is not None and model_download_failed:
-    st.error(tr("The model could not be prepared. Refresh and try again. If it keeps failing, the app owner should check the deployment logs."))
-elif uploaded is not None:
-    with st.spinner(tr("Comparing the image with the model's 38 labels...")):
-        session = load_model(model_path)
-        class_names = json.loads(LABELS_PATH.read_text(encoding="utf-8-sig"))
-        predictions = predict(session, image, class_names)
-    label, score = predictions[0]
-    advice = json.loads(REMEDIES_PATH.read_text(encoding="utf-8-sig"))
+def render_selected_condition(label: str, score: float, dose_region: str, target_language: str, translation_map: dict[str, str]) -> bool:
+    """Render sourced care details only after the user selects a model candidate."""
+    advice = json.loads(REMEDIES_PATH.read_text(encoding="utf-8"))
     recommendation = advice.get(label)
-    detail_copy = [pretty_label(item_label) for item_label, _ in predictions]
+    detail_copy = []
     if recommendation:
         detail_copy.extend([recommendation["title"], recommendation["pathogen"]])
         detail_copy.extend(recommendation["steps"])
@@ -292,19 +262,21 @@ elif uploaded is not None:
                 for source in item.get("additional_sources", [])
                 if isinstance(source, dict)
             )
-    if target_language != "en":
+
+    translation_failed_local = False
+    if target_language != "en" and detail_copy:
         try:
             translation_map.update(translate_batch_cached(tuple(detail_copy), target_language))
         except Exception:
-            translation_failed = True
+            translation_failed_local = True
+
     with st.container(border=True):
         match_col, score_col = st.columns([3, 1], vertical_alignment="center")
         with match_col:
-            st.badge(tr("Closest match"), icon=":material/search:", color="blue")
+            st.badge(tr("Selected possible match"), icon=":material/search:", color="blue")
             st.subheader(tr(pretty_label(label)))
         with score_col:
             st.metric(tr("Model score"), f"{score:.1%}", border=True)
-        st.caption(tr("Scores are not calibrated probabilities. Use a clear, close photo of one leaf for better results."))
 
     with st.expander(tr("Likely cause"), expanded=True, icon=":material/biotech:"):
         if "healthy" in label.lower():
@@ -374,10 +346,101 @@ elif uploaded is not None:
                 st.markdown(f"{tr('Source label')}: [{tr(option['source_title'])}]({option['source_url']})")
                 for source in option.get("additional_sources", []):
                     st.markdown(f"{tr('Additional source')}: [{tr(source['title'])}]({source['url']})")
+    return translation_failed_local
 
-    with st.expander(tr("Other likely matches"), icon=":material/search:"):
-        for other_label, other_score in predictions[1:]:
-            st.write(f"{tr(pretty_label(other_label))} — {other_score:.1%}")
+
+upload_option = tr("Upload a photo")
+camera_option = tr("Take a photo")
+with st.container(border=True):
+    st.subheader(tr("Add a leaf photo"), icon=":material/add_a_photo:")
+    st.caption(tr("Choose a photo or use your camera to take a clear, close picture of one leaf."))
+    st.caption(tr("Plant photos are uploaded to the app server for analysis; this demo does not save them to permanent storage."))
+    crop_codes = sorted({name.split("___", maxsplit=1)[0] for name in MODEL_CLASS_NAMES})
+    crop_filter = st.selectbox(
+        tr("Crop in photo (optional)"),
+        options=["__not_sure__", *crop_codes],
+        format_func=lambda crop: tr("Not sure") if crop == "__not_sure__" else tr(pretty_crop(crop)),
+        key="crop_filter",
+    )
+    st.caption(tr("Select a crop to narrow the candidate list. This does not confirm a disease."))
+    photo_source = st.segmented_control(
+        tr("Photo source"),
+        options=[upload_option, camera_option],
+        default=upload_option,
+        key=f"photo_source_{target_language}",
+    )
+    if photo_source == camera_option:
+        uploaded = st.camera_input(
+            tr("Take a leaf photo"),
+            help=tr("Allow camera access, frame one leaf clearly, then capture it."),
+            resolution="720p",
+        )
+    else:
+        uploaded = st.file_uploader(
+            tr("Choose a leaf photo"),
+            type=["jpg", "jpeg", "png"],
+        )
+
+model_download_failed = False
+if uploaded is not None:
+    image = Image.open(uploaded).convert("RGB")
+    with st.container(border=True):
+        st.image(image, caption=tr("Uploaded leaf photo"), alt=tr("Leaf photo submitted for classification"), width="stretch")
+    try:
+        with st.spinner(tr("Preparing the AI model for the first prediction; this may take a minute...")):
+            model_path = ensure_pretrained_model(str(MODEL_PATH))
+    except Exception:
+        model_download_failed = True
+
+if not LABELS_PATH.exists():
+    st.error(tr("The model label file is missing from the deployment."))
+elif uploaded is not None and model_download_failed:
+    st.error(tr("The model could not be prepared. Refresh and try again. If it keeps failing, the app owner should check the deployment logs."))
+elif uploaded is not None:
+    with st.spinner(tr("Comparing the image with the model's 38 labels...")):
+        session = load_model(model_path)
+        all_predictions = predict(session, image, MODEL_CLASS_NAMES)
+    if crop_filter != "__not_sure__":
+        all_predictions = [
+            item for item in all_predictions if item[0].split("___", maxsplit=1)[0] == crop_filter
+        ]
+    predictions = all_predictions[:5]
+    if not predictions:
+        st.warning(tr("No matching labels for the selected crop. Try Not sure."))
+    else:
+        candidate_copy = [pretty_label(item_label) for item_label, _ in predictions]
+        if target_language != "en":
+            try:
+                translation_map.update(translate_batch_cached(tuple(candidate_copy), target_language))
+            except Exception:
+                translation_failed = True
+
+        image_key = hashlib.sha256(uploaded.getvalue()).hexdigest()[:12]
+        scores_by_label = dict(predictions)
+        with st.container(border=True):
+            st.subheader(tr("Possible matches"), icon=":material/search:")
+            for candidate, candidate_score in predictions:
+                st.write(f"{tr(pretty_label(candidate))} — {candidate_score:.1%}")
+            st.caption(tr("Scores are not calibrated probabilities. Use a clear, close photo of one leaf for better results."))
+            selected_label = st.selectbox(
+                tr("Choose a possible match to see care guidance"),
+                options=["__not_sure__", *[candidate for candidate, _ in predictions]],
+                format_func=lambda candidate: (
+                    tr("Not sure / none of these")
+                    if candidate == "__not_sure__"
+                    else tr(pretty_label(candidate))
+                ),
+                key=f"candidate_{image_key}_{crop_filter}",
+            )
+            st.caption(tr("These are model suggestions, not diagnoses. Choose a match only if its crop and visible symptoms fit. If none fit, leave Not sure and do not use a disease-specific treatment or dose."))
+
+        if selected_label == "__not_sure__":
+            st.info(tr("No disease-specific treatment or dose is shown until you select a candidate that fits. A leaf photo cannot confirm a pathogen."))
+        else:
+            failed = render_selected_condition(
+                selected_label, scores_by_label[selected_label], dose_region, target_language, translation_map
+            )
+            translation_failed = translation_failed or failed
 
 st.divider()
 st.caption(tr("The bundled pretrained classifier is a Vision Transformer model hosted by Hugging Face, used here for a fast demo. The separate TensorFlow CNN training script is still available in train.py."))

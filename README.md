@@ -2,9 +2,11 @@
 
 AgriVision is a beginner-friendly plant leaf image classification demo with a probable-cause and treatment/prevention panel. The app uses a ready-made 38-class Vision Transformer model, downloaded automatically the first time a photo is submitted if it is not already present. `train.py` remains as a separate TensorFlow CNN learning exercise.
 
-Predictions are educational only. The model recognizes only its 38 known PlantVillage labels; it cannot identify arbitrary plants or directly detect a pathogen from a photo. A photo classifier can be wrong, especially on real garden photos unlike its training data. The pathogen shown is the cause commonly associated with the predicted class, not a lab result.
+Predictions are educational estimates. The model recognizes only 38 known labels; it cannot identify arbitrary plants or directly detect a pathogen from a photo. Choose the crop filter to narrow candidates, then select a possible match only if the visible symptoms fit. Until you select one, AgriVision does not show disease-specific treatment or dose details. A selected match is still not a confirmed diagnosis.
 
-Treatment information is general integrated pest-management guidance. The app links to India PPQS/CIBRC labels and ICAR crop advisories where available, plus regional extension research. Product registrations, crop labels, resistance, harvest intervals, and safety requirements differ by country and region. Viral diseases and citrus greening have no pesticide cure; the app says so directly. Dose details are shown only when a cited source provides an exact crop-and-disease recommendation.
+The model author reports 69.1% top-1 accuracy on a 236-image PlantDoc field-photo test set (97% within the top five) and 99.1% on PlantVillage lab photos. Real field results can be wrong; see the [model card](https://huggingface.co/amritrajbhagat31/plant-disease-vit).
+
+Treatment information is general integrated pest-management guidance for the selected candidate. Product registrations, crop labels, resistance, harvest intervals, and safety requirements differ by country and region. Viral diseases and citrus greening have no pesticide cure; the app says so directly. Dose details appear only when a cited source provides an exact crop-and-disease recommendation.
 
 For pesticide use rates, choose the label region in the app; India is selected by default. India-specific dose records are shown only where an official source provides a crop-and-disease rate; other classes show that a dose is unavailable rather than guessing. Apply a rate only when the exact product's current Indian label lists that crop and disease. The current product label takes precedence, and these rates must not be used outside India.
 
@@ -22,7 +24,7 @@ Python 3.12 is recommended for this Windows setup. In PowerShell, from this fold
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Upload or capture a clear, close photo of one leaf. The app shows the top match, other likely matches, a commonly associated pathogen or pest, and general prevention/treatment guidance. The model download is about 89 MB and happens automatically the first time it is needed.
+Upload or capture a clear, close photo of one leaf. AgriVision shows up to five possible model matches. Optionally filter by crop, then select a candidate to view its associated cause, general care guidance, and any dose supported by a cited source. The model download is about 89 MB and happens automatically the first time it is needed.
 
 ## Public deployment
 
