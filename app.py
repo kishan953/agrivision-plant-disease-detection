@@ -43,9 +43,10 @@ def get_plant_api_key() -> str:
 class PlantIdApiError(Exception):
     """Safe, user-facing category for errors returned by the plant health API."""
 
-    def __init__(self, category: str):
+    def __init__(self, category: str, status_code: int | None = None):
         super().__init__(category)
         self.category = category
+        self.status_code = status_code
 
 
 st.set_page_config(page_title="AgriVision | Plant leaf guide", page_icon="🌿", layout="centered")
@@ -88,6 +89,7 @@ STATIC_COPY = (
     "AgriVision could not reach Plant.id. Check the app's network connection and try again.",
     "Plant.id returned an unexpected response. The app owner should check the deployment logs.",
     "Plant.id returned an HTTP error. Check the API configuration and provider account.",
+    "A previous cloud request failed before detailed errors were shown. Click Try again to send this photo again and see the provider's specific response. The retry may use API credits.",
     "Try again",
     "Plant identification", "Possible health conditions", "Provider-reported likely cause", "Description",
     "Treatment guidance from Plant.id / Plant.health", "Biological treatment", "Chemical treatment",
@@ -342,7 +344,7 @@ def plant_id_assessment(image: Image.Image, api_key: str) -> dict:
     if response.status_code >= 500:
         raise PlantIdApiError("provider_unavailable")
     if response.status_code >= 400:
-        raise PlantIdApiError("http_error")
+        raise PlantIdApiError("http_error", response.status_code)
     response.raise_for_status()
     try:
         payload = response.json()
@@ -632,7 +634,10 @@ if uploaded is not None:
                         with st.spinner(tr("Sending this photo to Plant.id / Plant.health for analysis...")):
                             st.session_state[result_key] = plant_id_assessment(image, plant_api_key)
                     except PlantIdApiError as error:
-                        st.session_state[result_key] = {"error": error.category}
+                        st.session_state[result_key] = {
+                            "error": error.category,
+                            "status": error.status_code,
+                        }
                     except requests.RequestException:
                         st.session_state[result_key] = {"error": "network"}
                     except (ValueError, KeyError, TypeError):
@@ -649,7 +654,13 @@ if uploaded is not None:
                         "network": "AgriVision could not reach Plant.id. Check the app's network connection and try again.",
                         "invalid_response": "Plant.id returned an unexpected response. The app owner should check the deployment logs.",
                     }
-                    st.error(tr(error_copy.get(api_result["error"], "Plant.id returned an HTTP error. Check the API configuration and provider account.")))
+                    if api_result["error"] is True:
+                        st.error(tr("A previous cloud request failed before detailed errors were shown. Click Try again to send this photo again and see the provider's specific response. The retry may use API credits."))
+                    elif api_result["error"] == "http_error" and api_result.get("status"):
+                        message = tr("Plant.id returned an HTTP error. Check the API configuration and provider account.")
+                        st.error(f"{message} (HTTP {api_result['status']})")
+                    else:
+                        st.error(tr(error_copy.get(api_result["error"], "Plant.id returned an HTTP error. Check the API configuration and provider account.")))
                     if st.button(tr("Try again"), key=f"plant_api_retry_{image_key}"):
                         st.session_state.pop(result_key, None)
                         st.rerun()
