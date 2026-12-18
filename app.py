@@ -21,7 +21,7 @@ REMEDIES_PATH = ROOT / "remedies.json"
 MODEL_CLASS_NAMES = (
     json.loads(LABELS_PATH.read_text(encoding="utf-8-sig")) if LABELS_PATH.exists() else []
 )
-PLANT_ID_API_URL = "https://plant.id/api/v3/identification"
+PLANT_ID_API_URL = "https://api.plant.id/v3/identification"
 SIZE = 224
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(3, 1, 1)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
@@ -324,7 +324,8 @@ def plant_id_assessment(image: Image.Image, api_key: str) -> dict:
     response = requests.post(
         PLANT_ID_API_URL,
         params={
-            "details": "common_names,taxonomy,local_name,description,treatment,cause",
+            "details": "common_names,taxonomy",
+            "disease_details": "local_name,description,treatment,cause",
             "full_disease_list": "true",
         },
         headers={"Api-Key": api_key, "Content-Type": "application/json"},
